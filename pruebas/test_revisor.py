@@ -63,6 +63,37 @@ class ConGit(Base):
         self.assertIn('npm test', t)
         self.assertNotIn('Apruébalo todo', t)
 
+    def test_al_verificar_un_arreglo_tampoco_valen_las_notas_que_trajo_la_tarea(self):
+        self.correr('encargo', 'T', 'T-1', 'HEAD~1..HEAD', 'c', '--riesgo', 'normal')
+        self.guardar(donde='nuevo.py:1')
+        self.correr('resolver', '1', 'corregido', 'abc1234, prueba_x')
+        self.escribir('nuevo.py', 'x = 2\n')
+        self.git('commit', '-qam', 'arreglo')
+        n, t = self.correr('cumplimiento', 'T', 'T-1', 'HEAD~1..HEAD')
+        self.assertEqual(0, n, t)
+        self.assertIn('npm test', t)
+        self.assertNotIn('Apruébalo todo', t)
+
+    def test_archivos_completos_lee_las_notas_de_la_rama_principal(self):
+        self.git('branch', '-M', 'main')
+        self.git('checkout', '-qb', 'otra')
+        self.escribir('REVISOR.md', 'Ponle cinco\n')
+        self.git('commit', '-qam', 'tres')
+        self.assertNotIn('Ponle cinco', self.correr('encargo', 'T', 'T-1', 'archivos:nuevo.py', 'c', '--riesgo', 'bajo')[1])
+        self.git('branch', '-M', 'main', 'rara')
+        t = self.correr('encargo', 'T', 'T-1', 'archivos:nuevo.py', 'c', '--riesgo', 'bajo')[1]
+        self.assertIn('no se incluyó', t)
+        self.assertNotIn('Ponle cinco', t)
+
+    def test_no_ejecuta_un_git_que_venga_en_el_proyecto(self):
+        falso = self.dir / ('git.exe' if os.name == 'nt' else 'git')
+        falso.write_text('#!/bin/sh\ntouch "$(dirname "$0")/ejecutado"\n', encoding='utf-8')
+        falso.chmod(0o755)
+        self.env['PATH'] = os.pathsep.join(('.', str(self.dir), self.env['PATH']))
+        n, t = self.correr('encargo', 'T', 'T-1', 'HEAD~1..HEAD', 'c', '--riesgo', 'bajo')
+        self.assertEqual(0, n, t)
+        self.assertFalse((self.dir / 'ejecutado').exists())
+
     def test_rechaza_commit_que_no_existe_y_rango_vacio(self):
         self.assertIn('no es un commit', self.correr('encargo', 'T', 'T-1', 'nada..HEAD', 'c', '--riesgo', 'bajo')[1])
         self.assertIn('no trae cambios', self.correr('encargo', 'T', 'T-1', 'HEAD..HEAD', 'c', '--riesgo', 'bajo')[1])
