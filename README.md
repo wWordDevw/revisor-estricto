@@ -14,7 +14,7 @@ La nota no la pone la IA: sale de reglas fijas según lo que se encontró.
 ## Instalar
 
 ```bash
-git clone <este repositorio> revisor-estricto
+git clone https://github.com/wWordDevw/revisor-estricto.git
 mkdir -p ~/.claude/skills
 cp -r revisor-estricto/skills/revisor-estricto ~/.claude/skills/
 ```
@@ -22,7 +22,7 @@ cp -r revisor-estricto/skills/revisor-estricto ~/.claude/skills/
 En Windows, con PowerShell:
 
 ```powershell
-git clone <este repositorio> revisor-estricto
+git clone https://github.com/wWordDevw/revisor-estricto.git
 New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
 Copy-Item -Recurse revisor-estricto\skills\revisor-estricto "$HOME\.claude\skills\"
 ```
