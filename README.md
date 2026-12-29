@@ -71,3 +71,7 @@ Se lee del commit anterior al cambio, así que un cambio no puede suavizar su pr
 ```bash
 python3 -m unittest discover pruebas
 ```
+
+## Licencia
+
+MIT. Consulta [LICENSE](LICENSE).
